@@ -119,7 +119,7 @@ const LEVELS = [
     { x: 502, y: 104, r: 44, label: 'a star appeared in the glass' },
     { x: 448, y: 150, r: 42, label: 'the butterfly changed wings' },
     { x: 302, y: 196, r: 48, label: 'the tall flower lost petals' },
-    { x: 382, y: 298, r: 40, label: 'a second bee arrived' },
+    { x: 396, y: 308, r: 40, label: 'a second bee arrived' },
     { x: 122, y: 412, r: 46, label: 'the watering can turned red' },
     { x: 204, y: 430, r: 42, label: 'the mushroom lost its spots' },
     { x: 518, y: 428, r: 44, label: 'the big pot got stripes' },
@@ -159,8 +159,13 @@ const G = {
 function startLevel(i, keepScore) {
   G.level = i; G.found = new Set(); G.combo = 0; G.mistakes = 0;
   G.timeLeft = LEVELS[i].time; G.mode = 'playing';
-  G.hintAt = -1; G.rings = []; G.floaters = [];
-  if (!keepScore) { G.score = 0; G.totalFound = 0; G.hints = 3; }
+  G.hintAt = -1; G.rings = []; G.floaters = []; G.lastLabel = null;
+  if (!keepScore) { G.score = 0; G.totalFound = 0; G.hints = 3; G.bestCombo = 0; }
+  // Restarting or retrying a picture rewinds to the score it began
+  // with, so found rings cannot be farmed by pressing R.
+  if (G.levelStartScore === undefined || G.level !== G.levelStartLevel)
+    { G.levelStartScore = G.score; G.levelStartLevel = i; }
+  else G.score = G.levelStartScore;
   G.bannerUntil = performance.now() + 2600;
 }
 function burst(x, y, colors) {
